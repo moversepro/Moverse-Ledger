@@ -10,10 +10,13 @@ import {
   sendAndConfirmTransaction,
 } from '@solana/web3.js';
 
-process.on('unhandledRejection', (err) => {
-  console.log(`::error title=Smoke test::${String(err?.message ?? err).split('\n')[0]}`);
+const fail = (err) => {
+  const logs = err?.transactionLogs ?? err?.logs;
+  console.log(`::error title=Smoke test::${String(err?.message ?? err).split('\n')[0]}${logs ? ` | ${logs.slice(-4).join(' / ')}` : ''}`);
   process.exit(1);
-});
+};
+process.on('unhandledRejection', fail);
+process.on('uncaughtException', fail);
 
 const PLATFORM = new PublicKey('BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS');
 const TREASURY = new PublicKey('2pEKpYafSCj3ZC2Dvuvv7tRZ7PunXpF9Z7NnbaixMFEE');

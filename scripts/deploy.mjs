@@ -11,10 +11,13 @@ import {
   sendAndConfirmTransaction,
 } from '@solana/web3.js';
 
-process.on('unhandledRejection', (err) => {
-  console.log(`::error title=Deploy::${String(err?.message ?? err).split('\n')[0]}`);
+const fail = (err) => {
+  const logs = err?.transactionLogs ?? err?.logs;
+  console.log(`::error title=Deploy::${String(err?.message ?? err).split('\n')[0]}${logs ? ` | ${logs.slice(-4).join(' / ')}` : ''}`);
   process.exit(1);
-});
+};
+process.on('unhandledRejection', fail);
+process.on('uncaughtException', fail);
 
 const LOADER = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
 const BUFFER_HEADER = 37;
@@ -109,7 +112,12 @@ for (const offset of offsets) {
 }
 
 const onChain = (await connection.getAccountInfo(buffer.publicKey, 'confirmed')).data.subarray(BUFFER_HEADER);
-if (!onChain.equals(binary)) throw new Error('buffer content does not match the program binary');
+if (!onChain.equals(binary)) {
+  let at = 0;
+  while (at < binary.length && onChain[at] === binary[at]) at += 1;
+  throw new Error(`buffer differs from the program binary at byte ${at}`);
+}
+console.log('buffer verified');
 
 const [programData] = PublicKey.findProgramAddressSync([program.publicKey.toBuffer()], LOADER);
 await retry(async () =>
