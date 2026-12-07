@@ -10,8 +10,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SOLANA_VERSION: "3.1.10"
-  ANCHOR_VERSION: "1.1.2"
+  SOLANA_VERSION: "4.3.0"
+  ANCHOR_VERSION: "1.2.1"
   RPC_URL: ${{ secrets.DEVNET_RPC_URL || 'https://api.devnet.solana.com' }}
 
 jobs:
@@ -74,7 +74,6 @@ jobs:
       - name: Build
         run: |
           anchor build
-          cargo build-sbf --manifest-path programs/moverse-ledger/Cargo.toml --arch v0 --sbf-out-dir target/deploy
           flags=$(od -An -tu4 -j48 -N4 target/deploy/moverse_ledger.so | tr -d ' ')
           echo "::notice title=Build::sBPF e_flags=${flags}, $(stat -c %s target/deploy/moverse_ledger.so) bytes"
 

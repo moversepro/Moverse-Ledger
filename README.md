@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://github.com/moversepro/Moverse-Ledger/actions/workflows/ci.yml"><img src="https://github.com/moversepro/Moverse-Ledger/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/anchor-1.1.2-6b46c1.svg" alt="Anchor 1.1.2" />
-  <img src="https://img.shields.io/badge/solana-3.1.10-14f195.svg" alt="Solana 3.1.10" />
+  <img src="https://img.shields.io/badge/anchor-1.2.1-6b46c1.svg" alt="Anchor 1.2.1" />
+  <img src="https://img.shields.io/badge/solana-4.3.0-14f195.svg" alt="Solana 4.3.0" />
 </p>
 
 ## Overview
@@ -177,7 +177,7 @@ The IDL published on-chain decodes them in any explorer.
 
 ## Development
 
-Requirements: Rust (stable), Solana CLI 3.1.10, Anchor 1.1.2.
+Requirements: Rust (stable), Solana CLI 4.3.0, Anchor 1.2.1. The program is built as sBPF v3.
 
 ```sh
 anchor build

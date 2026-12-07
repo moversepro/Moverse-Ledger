@@ -7,14 +7,14 @@ This guide covers a first deployment and every upgrade after it. Run it on Linux
 | Tool | Version |
 | --- | --- |
 | Rust | stable (from `rust-toolchain.toml`) |
-| Solana CLI | 3.1.10 |
-| Anchor CLI | 1.1.2 |
+| Solana CLI | 4.3.0 |
+| Anchor CLI | 1.2.1 |
 
 ```sh
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-sh -c "$(curl -sSfL https://release.anza.xyz/v3.1.10/install)"
-cargo install avm --git https://github.com/solana-foundation/anchor --tag v1.1.2 --locked
-avm install 1.1.2 && avm use 1.1.2
+sh -c "$(curl -sSfL https://release.anza.xyz/v4.3.0/install)"
+cargo install avm --git https://github.com/solana-foundation/anchor --tag v1.2.1 --locked
+avm install 1.2.1 && avm use 1.2.1
 ```
 
 ## 2. Program ID (first deployment only)
@@ -39,6 +39,9 @@ Keep `target/deploy/moverse_ledger-keypair.json` offline. It is only needed for 
 anchor build
 cargo test --package moverse-ledger --test ledger
 ```
+
+Anchor 1.2 builds the program as sBPF v3, the format Solana requires for new deployments. Check it
+with `readelf -h target/deploy/moverse_ledger.so | grep Flags`, which shows `0x3`.
 
 Commit `Cargo.lock` so every build uses the same dependency versions.
 
