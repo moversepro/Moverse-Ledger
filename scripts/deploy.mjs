@@ -1,11 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import {
   Connection,
   Keypair,
   PublicKey,
   SystemProgram,
-  SYSVAR_CLOCK_PUBKEY,
-  SYSVAR_RENT_PUBKEY,
   Transaction,
   TransactionInstruction,
   sendAndConfirmTransaction,
@@ -13,7 +11,7 @@ import {
 
 const fail = (err) => {
   const logs = err?.transactionLogs ?? err?.logs;
-  console.log(`::error title=Deploy::${String(err?.message ?? err).split('\n')[0]}${logs ? ` | ${logs.slice(-4).join(' / ')}` : ''}`);
+  console.log(`::error title=Deploy::${String(err?.message ?? err).split('\n')[0]}${logs ? ` | ${logs.slice(-8).join(' / ')}` : ''}`);
   process.exit(1);
 };
 process.on('unhandledRejection', fail);
@@ -21,14 +19,11 @@ process.on('uncaughtException', fail);
 
 const LOADER = new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
 const BUFFER_HEADER = 37;
-const PROGRAM_SIZE = 36;
-const PROGRAMDATA_HEADER = 45;
 const CHUNK = 900;
 const SEND_INTERVAL_MS = 1100;
 
 const readKey = (path) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8'))));
 const payer = readKey(process.env.KEYPAIR);
-const program = readKey(process.env.PROGRAM_KEYPAIR);
 const binary = readFileSync(process.env.PROGRAM_SO);
 const connection = new Connection(process.env.RPC_URL, 'confirmed');
 
@@ -119,34 +114,5 @@ if (!onChain.equals(binary)) {
 }
 console.log('buffer verified');
 
-const [programData] = PublicKey.findProgramAddressSync([program.publicKey.toBuffer()], LOADER);
-await retry(async () =>
-  (await exists(programData)) ||
-  send(
-    [
-      SystemProgram.createAccount({
-        fromPubkey: payer.publicKey,
-        newAccountPubkey: program.publicKey,
-        lamports: await connection.getMinimumBalanceForRentExemption(PROGRAM_SIZE),
-        space: PROGRAM_SIZE,
-        programId: LOADER,
-      }),
-      new TransactionInstruction({
-        programId: LOADER,
-        keys: [
-          { pubkey: payer.publicKey, isSigner: true, isWritable: true },
-          { pubkey: programData, isSigner: false, isWritable: true },
-          { pubkey: program.publicKey, isSigner: false, isWritable: true },
-          { pubkey: buffer.publicKey, isSigner: false, isWritable: true },
-          { pubkey: SYSVAR_RENT_PUBKEY, isSigner: false, isWritable: false },
-          { pubkey: SYSVAR_CLOCK_PUBKEY, isSigner: false, isWritable: false },
-          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-          { pubkey: payer.publicKey, isSigner: true, isWritable: false },
-        ],
-        data: Buffer.concat([u32(2), u64(binary.length)]),
-      }),
-    ],
-    [program],
-  ),
-);
-console.log(`deployed ${program.publicKey.toBase58()} (programdata ${programData.toBase58()}, header ${PROGRAMDATA_HEADER} bytes)`);
+if (process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, `BUFFER=${buffer.publicKey.toBase58()}\n`);
+console.log(`buffer ready ${buffer.publicKey.toBase58()}`);

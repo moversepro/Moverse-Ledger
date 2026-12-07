@@ -12,7 +12,7 @@ import {
 
 const fail = (err) => {
   const logs = err?.transactionLogs ?? err?.logs;
-  console.log(`::error title=Smoke test::${String(err?.message ?? err).split('\n')[0]}${logs ? ` | ${logs.slice(-4).join(' / ')}` : ''}`);
+  console.log(`::error title=Smoke test::${String(err?.message ?? err).split('\n')[0]}${logs ? ` | ${logs.slice(-8).join(' / ')}` : ''}`);
   process.exit(1);
 };
 process.on('unhandledRejection', fail);

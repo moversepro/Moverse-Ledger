@@ -97,14 +97,23 @@ jobs:
         working-directory: scripts
         run: npm install --no-save --no-audit --no-fund @solana/web3.js@1
 
-      - name: Deploy
+      - name: Upload buffer
         working-directory: scripts
         env:
           KEYPAIR: ${{ runner.temp }}/deployer.json
-          PROGRAM_KEYPAIR: ${{ github.workspace }}/target/deploy/moverse_ledger-keypair.json
           PROGRAM_SO: ${{ github.workspace }}/target/deploy/moverse_ledger.so
+        run: node deploy.mjs
+
+      - name: Deploy
         run: |
-          node deploy.mjs
+          solana program deploy \
+            --program-id target/deploy/moverse_ledger-keypair.json \
+            --buffer "$BUFFER" \
+            --use-rpc 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            echo "::error title=Deploy::$(tail -n 6 "$RUNNER_TEMP/deploy.log" | tr '\n' ' ')"
+            exit 1
+          fi
           echo "::notice title=Program ID::${PROGRAM_ID} https://explorer.solana.com/address/${PROGRAM_ID}?cluster=devnet"
 
       - name: Smoke test
