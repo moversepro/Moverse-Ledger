@@ -76,6 +76,7 @@ jobs:
 
       - name: Check deployer balance
         run: |
+          solana program close --buffers --bypass-warning >/dev/null 2>&1 || true
           size=$(stat -c %s target/deploy/moverse_ledger.so)
           need=$(( size * 2 * 7 + 100000000 ))
           balance=$(solana balance --lamports | cut -d' ' -f1)
@@ -85,37 +86,29 @@ jobs:
             exit 1
           fi
 
-      - name: Deploy
-        run: |
-          for attempt in 1 2 3 4; do
-            transport=""
-            if [ "$attempt" -gt 2 ]; then transport="--use-rpc"; fi
-            if timeout 480 solana program deploy target/deploy/moverse_ledger.so \
-                --program-id target/deploy/moverse_ledger-keypair.json \
-                --with-compute-unit-price 100000 \
-                --max-sign-attempts 100 \
-                $transport; then
-              echo "::notice title=Program ID::${PROGRAM_ID} https://explorer.solana.com/address/${PROGRAM_ID}?cluster=devnet"
-              exit 0
-            fi
-            echo "Attempt ${attempt} did not finish, retrying"
-            solana program close --buffers --bypass-warning || true
-            sleep 10
-          done
-          echo "::error title=Deploy::Devnet did not accept the program after 4 attempts"
-          exit 1
-
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+
+      - name: Install script dependencies
+        working-directory: scripts
+        run: npm install --no-save --no-audit --no-fund @solana/web3.js@1
+
+      - name: Deploy
+        working-directory: scripts
+        env:
+          KEYPAIR: ${{ runner.temp }}/deployer.json
+          PROGRAM_KEYPAIR: ${{ github.workspace }}/target/deploy/moverse_ledger-keypair.json
+          PROGRAM_SO: ${{ github.workspace }}/target/deploy/moverse_ledger.so
+        run: |
+          node deploy.mjs
+          echo "::notice title=Program ID::${PROGRAM_ID} https://explorer.solana.com/address/${PROGRAM_ID}?cluster=devnet"
 
       - name: Smoke test
         working-directory: scripts
         env:
           KEYPAIR: ${{ runner.temp }}/deployer.json
-        run: |
-          npm install --no-save --no-audit --no-fund @solana/web3.js@1
-          node smoke.mjs
+        run: node smoke.mjs
 
       - name: Reclaim rent after a failed run
         if: failure() && env.DEPLOYER != ''

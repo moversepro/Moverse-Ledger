@@ -10,6 +10,11 @@ import {
   sendAndConfirmTransaction,
 } from '@solana/web3.js';
 
+process.on('unhandledRejection', (err) => {
+  console.log(`::error title=Smoke test::${String(err?.message ?? err).split('\n')[0]}`);
+  process.exit(1);
+});
+
 const PLATFORM = new PublicKey('BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS');
 const TREASURY = new PublicKey('2pEKpYafSCj3ZC2Dvuvv7tRZ7PunXpF9Z7NnbaixMFEE');
 const SOL = 1_000_000_000n;
