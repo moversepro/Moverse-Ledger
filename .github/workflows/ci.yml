@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  SOLANA_VERSION: "3.1.10"
+  ANCHOR_VERSION: "1.1.2"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/avm
+            ~/.avm
+            ~/.local/share/solana
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-solana-${{ env.SOLANA_VERSION }}-anchor-${{ env.ANCHOR_VERSION }}-${{ hashFiles('**/Cargo.toml', 'Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-solana-${{ env.SOLANA_VERSION }}-anchor-${{ env.ANCHOR_VERSION }}-
+
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Install Anchor CLI
+        run: |
+          command -v avm || cargo install avm --git https://github.com/solana-foundation/anchor --tag "v${ANCHOR_VERSION}" --locked
+          avm use "${ANCHOR_VERSION}" || { avm install "${ANCHOR_VERSION}" && avm use "${ANCHOR_VERSION}"; }
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Build
+        run: anchor build
+
+      - name: Test
+        run: cargo test --package moverse-ledger --test ledger
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moverse-ledger
+          path: |
+            target/deploy/moverse_ledger.so
+            target/idl/moverse_ledger.json
+            Cargo.lock

@@ -1,0 +1,19 @@
+{
+  "name": "Moverse Ledger",
+  "logo": "https://raw.githubusercontent.com/moversepro/Moverse-Ledger/main/assets/logo.png",
+  "description": "On-chain activity ledger for Moverse, the LP toolkit for Meteora. Records every action as an event and routes the platform fee to the Moverse treasury.",
+  "notification": "",
+  "sdk": "",
+  "project_url": "https://moverse.pro",
+  "contacts": ["link:https://discord.gg/7fR9RnDUJ", "telegram:moversepro", "twitter:@moversepro"],
+  "policy": "https://github.com/moversepro/Moverse-Ledger/blob/main/SECURITY.md",
+  "preferred_languages": ["en", "id"],
+  "encryption": "",
+  "source_code": "https://github.com/moversepro/Moverse-Ledger",
+  "source_release": "v1.0.0",
+  "source_revision": "",
+  "auditors": [],
+  "acknowledgements": "",
+  "expiry": "",
+  "version": "1.0.0"
+}

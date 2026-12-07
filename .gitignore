@@ -1,0 +1,8 @@
+/target
+**/*.rs.bk
+.anchor
+.surfpool
+test-ledger
+node_modules
+.DS_Store
+*-keypair.json
