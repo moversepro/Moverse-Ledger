@@ -1,7 +1,7 @@
 {
   "name": "Moverse Ledger",
   "logo": "https://raw.githubusercontent.com/moversepro/Moverse-Ledger/main/assets/logo.png",
-  "description": "On-chain activity ledger for Moverse, the LP toolkit for Meteora. Records every action as an event and routes the platform fee to the Moverse treasury.",
+  "description": "On-chain ledger for Moverse, the LP toolkit for Meteora. Records trading volume, fees and their split, subscriptions, and cashback and referral payouts as events.",
   "notification": "",
   "sdk": "",
   "project_url": "https://moverse.pro",

@@ -12,7 +12,7 @@ pub struct Note<'info> {
     pub pool: Option<UncheckedAccount<'info>>,
 }
 
-pub fn handle_note(ctx: Context<Note>, action: Action, amount: u64) -> Result<()> {
+pub fn handle_note(ctx: Context<Note>, action: Action, volume: u64) -> Result<()> {
     let clock = Clock::get()?;
     emit!(LedgerEntry {
         version: EVENT_VERSION,
@@ -24,8 +24,10 @@ pub fn handle_note(ctx: Context<Note>, action: Action, amount: u64) -> Result<()
             .as_ref()
             .map(|p| p.key())
             .unwrap_or_default(),
-        amount,
+        volume,
         fee: 0,
+        platform_fee: 0,
+        treasury_fee: 0,
         slot: clock.slot,
         timestamp: clock.unix_timestamp,
     });

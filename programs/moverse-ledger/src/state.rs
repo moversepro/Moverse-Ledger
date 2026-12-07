@@ -13,3 +13,11 @@ pub enum Action {
     Swap,
     Send,
 }
+
+/// Payouts made by the treasury. New variants are only ever appended.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PayoutKind {
+    Cashback,
+    Referral,
+    Reward,
+}

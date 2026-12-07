@@ -17,20 +17,23 @@
 
 ## Overview
 
-Every action taken through Moverse (opening a position, closing, Zap, rebalancing, swapping, sending)
-is recorded by this program as a `LedgerEntry` event. When the action carries a platform fee, the same
-instruction transfers that fee to the Moverse treasury.
+Moverse Ledger is the on-chain record of everything that happens through
+[Moverse](https://moverse.pro): trading volume, fees, how each fee is split, subscriptions, and
+every cashback and referral payout. Each of these is an event emitted by the instruction that
+moves the funds, so the record and the payment can never disagree.
 
 The program is deliberately small:
 
 - **No custody.** It holds no funds and creates no accounts.
-- **One destination.** The treasury address is fixed in the source. The program cannot pay anyone else.
-- **Bounded.** A single fee can never exceed 10 SOL.
-- **Same transaction.** It replaces the plain fee transfer that Moverse already adds, so it adds no
-  extra transaction and no extra round trip.
+- **Fixed destinations.** The platform wallet and the treasury are fixed in the source. Fees and
+  subscriptions can only be paid to them, and only the treasury can make payouts.
+- **Bounded.** A fee is at most 10 SOL; a subscription or a payout at most 100 SOL.
+- **Same transaction.** `record` replaces the plain fee transfer that Moverse already adds, so it
+  adds no extra transaction and no extra round trip.
 
-Because every entry is an on-chain event, anyone can rebuild Moverse's activity and fee totals from
-the chain alone. The public dashboard at [moverse.pro/stats](https://moverse.pro/stats) is built this way.
+Because every entry is an on-chain event, anyone can rebuild Moverse's volume, fees, revenue and
+payouts from the chain alone. The public dashboard at [moverse.pro/stats](https://moverse.pro/stats)
+and the DefiLlama adapter ([docs/defillama.md](docs/defillama.md)) are built this way.
 
 ## Deployments
 
@@ -39,26 +42,34 @@ the chain alone. The public dashboard at [moverse.pro/stats](https://moverse.pro
 | Mainnet | `8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae` |
 | Devnet | `8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae` |
 
-Treasury: `BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS`
+| Wallet | Address | Role |
+| --- | --- | --- |
+| Platform | `BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS` | Receives the platform share of fees and all subscriptions |
+| Treasury | `2pEKpYafSCj3ZC2Dvuvv7tRZ7PunXpF9Z7NnbaixMFEE` | Receives the reward share of fees and pays cashback, referral and other rewards |
 
 ## Instructions
 
 ### `record`
 
-Pays `fee` lamports from the user to the treasury and emits a `LedgerEntry`.
+Pays the fee for an action and emits a `LedgerEntry`. `fee - treasury_fee` goes to the platform
+wallet and `treasury_fee` goes to the treasury.
 
 | Account | Writable | Signer | Notes |
 | --- | --- | --- | --- |
 | `user` | yes | yes | Pays the fee |
-| `treasury` | yes | no | Must equal the program treasury |
-| `pool` | no | no | Optional. Pass the program ID when there is none |
+| `platform` | yes | no | Must equal the platform wallet |
+| `treasury` | yes | no | Optional. Required when `treasury_fee` is not 0 |
+| `pool` | no | no | Optional |
 | `system_program` | no | no | |
 
 | Argument | Type | Notes |
 | --- | --- | --- |
 | `action` | `Action` | See below |
-| `amount` | `u64` | Value the action was measured on, in lamports |
-| `fee` | `u64` | Greater than 0 and at most 10 SOL |
+| `volume` | `u64` | Value moved by the action, in lamports |
+| `fee` | `u64` | Total fee, greater than 0 and at most 10 SOL |
+| `treasury_fee` | `u64` | Part of `fee` paid to the treasury, at most `fee` |
+
+Optional accounts are passed as the program ID when absent.
 
 ### `note`
 
@@ -69,21 +80,48 @@ Emits a `LedgerEntry` for an action without a fee.
 | `user` | no | yes |
 | `pool` | no | no (optional) |
 
-Arguments: `action: Action`, `amount: u64`.
+Arguments: `action: Action`, `volume: u64`.
 
-### `Action`
+### `subscribe`
 
-| Value | Name |
-| --- | --- |
-| 0 | `Open` |
-| 1 | `Add` |
-| 2 | `Close` |
-| 3 | `Zap` |
-| 4 | `Rebalance` |
-| 5 | `Flip` |
-| 6 | `Claim` |
-| 7 | `Swap` |
-| 8 | `Send` |
+Pays a subscription to the platform wallet and emits `SubscriptionPaid`.
+
+| Account | Writable | Signer |
+| --- | --- | --- |
+| `user` | yes | yes |
+| `platform` | yes | no |
+| `system_program` | no | no |
+
+Arguments: `plan: u8`, `months: u16`, `price: u64` (lamports, at most 100 SOL).
+
+### `payout`
+
+Pays cashback, a referral reward or another reward from the treasury and emits `PayoutMade`.
+Only the treasury can sign it.
+
+| Account | Writable | Signer |
+| --- | --- | --- |
+| `treasury` | yes | yes |
+| `recipient` | yes | no |
+| `system_program` | no | no |
+
+Arguments: `kind: PayoutKind`, `amount: u64` (lamports, at most 100 SOL).
+
+### Enums
+
+| `Action` | | `PayoutKind` | |
+| --- | --- | --- | --- |
+| 0 | `Open` | 0 | `Cashback` |
+| 1 | `Add` | 1 | `Referral` |
+| 2 | `Close` | 2 | `Reward` |
+| 3 | `Zap` | | |
+| 4 | `Rebalance` | | |
+| 5 | `Flip` | | |
+| 6 | `Claim` | | |
+| 7 | `Swap` | | |
+| 8 | `Send` | | |
+
+Variants are only ever appended. Clients and indexers rely on the numbering.
 
 ## Events
 
@@ -92,9 +130,30 @@ pub struct LedgerEntry {
     pub version: u8,
     pub action: Action,
     pub user: Pubkey,
-    pub pool: Pubkey,   // default key when there is none
-    pub amount: u64,    // lamports
-    pub fee: u64,       // lamports, 0 for `note`
+    pub pool: Pubkey,          // default key when there is none
+    pub volume: u64,           // lamports
+    pub fee: u64,              // lamports, 0 for `note`
+    pub platform_fee: u64,     // lamports
+    pub treasury_fee: u64,     // lamports
+    pub slot: u64,
+    pub timestamp: i64,
+}
+
+pub struct SubscriptionPaid {
+    pub version: u8,
+    pub user: Pubkey,
+    pub plan: u8,
+    pub months: u16,
+    pub price: u64,            // lamports
+    pub slot: u64,
+    pub timestamp: i64,
+}
+
+pub struct PayoutMade {
+    pub version: u8,
+    pub kind: PayoutKind,
+    pub recipient: Pubkey,
+    pub amount: u64,           // lamports
     pub slot: u64,
     pub timestamp: i64,
 }
@@ -107,9 +166,14 @@ The IDL published on-chain decodes them in any explorer.
 
 | Code | Name | Meaning |
 | --- | --- | --- |
-| 6000 | `InvalidTreasury` | The treasury account is not the program treasury |
-| 6001 | `ZeroFee` | `record` was called with a fee of 0. Use `note` instead |
-| 6002 | `FeeTooHigh` | The fee is above 10 SOL |
+| 6000 | `InvalidPlatform` | The platform account is not the platform wallet |
+| 6001 | `InvalidTreasury` | The treasury account or signer is not the treasury |
+| 6002 | `ZeroFee` | `record` was called with a fee of 0. Use `note` instead |
+| 6003 | `FeeTooHigh` | The fee is above 10 SOL |
+| 6004 | `ShareExceedsFee` | `treasury_fee` is larger than `fee` |
+| 6005 | `MissingTreasury` | `treasury_fee` is not 0 but no treasury account was passed |
+| 6006 | `ZeroAmount` | A subscription or payout of 0 |
+| 6007 | `AmountTooHigh` | A subscription or payout above 100 SOL |
 
 ## Development
 

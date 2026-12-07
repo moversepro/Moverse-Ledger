@@ -1,8 +1,9 @@
 //! Moverse Ledger
 //!
-//! Records every action taken through Moverse as an on-chain event and routes the
-//! platform fee to the Moverse treasury in the same instruction. The program holds no
-//! funds, keeps no state, and can only pay the treasury address fixed in this source.
+//! Records every action taken through Moverse as an on-chain event: trading volume, the fee
+//! and how it is split between the platform wallet and the treasury, subscriptions, and
+//! payouts from the treasury. The program holds no funds, keeps no state, and can only pay
+//! the wallets fixed in this source.
 
 use anchor_lang::prelude::*;
 
@@ -13,7 +14,7 @@ pub mod instructions;
 pub mod state;
 
 use instructions::*;
-use state::Action;
+use state::{Action, PayoutKind};
 
 declare_id!("8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae");
 
@@ -36,13 +37,30 @@ security_txt! {
 pub mod moverse_ledger {
     use super::*;
 
-    /// Pays the platform fee for an action to the treasury and records the action.
-    pub fn record(ctx: Context<Record>, action: Action, amount: u64, fee: u64) -> Result<()> {
-        instructions::record::handle_record(ctx, action, amount, fee)
+    /// Pays the fee for an action, split between the platform wallet and the treasury,
+    /// and records the action.
+    pub fn record(
+        ctx: Context<Record>,
+        action: Action,
+        volume: u64,
+        fee: u64,
+        treasury_fee: u64,
+    ) -> Result<()> {
+        instructions::record::handle_record(ctx, action, volume, fee, treasury_fee)
     }
 
     /// Records an action that carries no fee.
-    pub fn note(ctx: Context<Note>, action: Action, amount: u64) -> Result<()> {
-        instructions::note::handle_note(ctx, action, amount)
+    pub fn note(ctx: Context<Note>, action: Action, volume: u64) -> Result<()> {
+        instructions::note::handle_note(ctx, action, volume)
+    }
+
+    /// Pays a subscription to the platform wallet and records it.
+    pub fn subscribe(ctx: Context<Subscribe>, plan: u8, months: u16, price: u64) -> Result<()> {
+        instructions::subscribe::handle_subscribe(ctx, plan, months, price)
+    }
+
+    /// Pays cashback, a referral reward or another reward from the treasury and records it.
+    pub fn payout(ctx: Context<Payout>, kind: PayoutKind, amount: u64) -> Result<()> {
+        instructions::payout::handle_payout(ctx, kind, amount)
     }
 }
