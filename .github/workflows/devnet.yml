@@ -5,6 +5,10 @@ on:
   push:
     tags: ["devnet-*"]
 
+concurrency:
+  group: devnet
+  cancel-in-progress: true
+
 env:
   SOLANA_VERSION: "3.1.10"
   ANCHOR_VERSION: "1.1.2"
@@ -13,6 +17,7 @@ env:
 jobs:
   deploy-and-smoke-test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -82,18 +87,22 @@ jobs:
 
       - name: Deploy
         run: |
-          for attempt in 1 2 3; do
-            if solana program deploy target/deploy/moverse_ledger.so \
+          for attempt in 1 2 3 4; do
+            transport=""
+            if [ "$attempt" -gt 2 ]; then transport="--use-rpc"; fi
+            if timeout 480 solana program deploy target/deploy/moverse_ledger.so \
                 --program-id target/deploy/moverse_ledger-keypair.json \
-                --with-compute-unit-price 50000 \
-                --max-sign-attempts 50 \
-                --use-rpc; then
+                --with-compute-unit-price 100000 \
+                --max-sign-attempts 100 \
+                $transport; then
               echo "::notice title=Program ID::${PROGRAM_ID} https://explorer.solana.com/address/${PROGRAM_ID}?cluster=devnet"
               exit 0
             fi
+            echo "Attempt ${attempt} did not finish, retrying"
             solana program close --buffers --bypass-warning || true
-            sleep 15
+            sleep 10
           done
+          echo "::error title=Deploy::Devnet did not accept the program after 4 attempts"
           exit 1
 
       - uses: actions/setup-node@v5
