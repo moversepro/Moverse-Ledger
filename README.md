@@ -113,7 +113,7 @@ The IDL published on-chain decodes them in any explorer.
 
 ## Development
 
-Requirements: Rust 1.89, Solana CLI 3.1.10, Anchor 1.1.2.
+Requirements: Rust (stable), Solana CLI 3.1.10, Anchor 1.1.2.
 
 ```sh
 anchor build

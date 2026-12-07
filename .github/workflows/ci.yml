@@ -13,7 +13,7 @@ jobs:
   build-and-test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/cache@v4
         with:
@@ -31,11 +31,14 @@ jobs:
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/v${SOLANA_VERSION}/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/share/solana/install/active_release/bin/solana" --version
 
       - name: Install Anchor CLI
+        working-directory: ${{ runner.temp }}
         run: |
           command -v avm || cargo install avm --git https://github.com/solana-foundation/anchor --tag "v${ANCHOR_VERSION}" --locked
           avm use "${ANCHOR_VERSION}" || { avm install "${ANCHOR_VERSION}" && avm use "${ANCHOR_VERSION}"; }
+          anchor --version
 
       - name: Check formatting
         run: cargo fmt --all -- --check
@@ -46,7 +49,7 @@ jobs:
       - name: Test
         run: cargo test --package moverse-ledger --test ledger
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: moverse-ledger
           path: |

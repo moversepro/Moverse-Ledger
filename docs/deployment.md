@@ -6,7 +6,7 @@ This guide covers a first deployment and every upgrade after it. Run it on Linux
 
 | Tool | Version |
 | --- | --- |
-| Rust | 1.89 (from `rust-toolchain.toml`) |
+| Rust | stable (from `rust-toolchain.toml`) |
 | Solana CLI | 3.1.10 |
 | Anchor CLI | 1.1.2 |
 
