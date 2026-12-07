@@ -21,7 +21,7 @@ const BUFFER_HEADER = 37;
 const PROGRAM_SIZE = 36;
 const PROGRAMDATA_HEADER = 45;
 const CHUNK = 900;
-const PARALLEL = 8;
+const SEND_INTERVAL_MS = 1100;
 
 const readKey = (path) => Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, 'utf8'))));
 const payer = readKey(process.env.KEYPAIR);
@@ -37,13 +37,16 @@ const send = (ixs, signers) =>
     maxRetries: 5,
   });
 
-async function retry(task, attempts = 6) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function retry(task, attempts = 10) {
   for (let i = 1; ; i += 1) {
     try {
       return await task();
     } catch (err) {
       if (i >= attempts) throw err;
-      await new Promise((r) => setTimeout(r, 1500 * i));
+      const limited = String(err?.message ?? err).includes('429');
+      await sleep(limited ? 5000 * i : 1500 * i);
     }
   }
 }
@@ -100,8 +103,9 @@ async function write(offset) {
   written += 1;
   if (written % 20 === 0 || written === offsets.length) console.log(`written ${written}/${offsets.length}`);
 }
-for (let i = 0; i < offsets.length; i += PARALLEL) {
-  await Promise.all(offsets.slice(i, i + PARALLEL).map(write));
+for (const offset of offsets) {
+  await write(offset);
+  await sleep(SEND_INTERVAL_MS);
 }
 
 const onChain = (await connection.getAccountInfo(buffer.publicKey, 'confirmed')).data.subarray(BUFFER_HEADER);

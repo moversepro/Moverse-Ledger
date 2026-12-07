@@ -23,6 +23,7 @@ const rpc = process.env.RPC_URL ?? 'https://api.devnet.solana.com';
 const programId = new PublicKey(process.env.PROGRAM_ID);
 const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(process.env.KEYPAIR, 'utf8'))));
 const connection = new Connection(rpc, 'confirmed');
+const pause = () => new Promise((r) => setTimeout(r, 1100));
 
 const disc = (ns, name) => createHash('sha256').update(`${ns}:${name}`).digest().subarray(0, 8);
 const u8 = (v) => Buffer.from([v]);
@@ -32,6 +33,7 @@ const meta = (pubkey, isWritable, isSigner = false) => ({ pubkey, isWritable, is
 const link = (sig) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 
 async function send(name, keys, data) {
+  await pause();
   const ix = new TransactionInstruction({ programId, keys, data: Buffer.concat(data) });
   const sig = await sendAndConfirmTransaction(connection, new Transaction().add(ix), [payer]);
   const tx = await connection.getTransaction(sig, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 });
