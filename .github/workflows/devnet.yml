@@ -43,12 +43,16 @@ jobs:
         env:
           DEVNET_DEPLOYER_KEY: ${{ secrets.DEVNET_DEPLOYER_KEY }}
         run: |
-          test -n "$DEVNET_DEPLOYER_KEY" || { echo "Add the DEVNET_DEPLOYER_KEY repository secret"; exit 1; }
+          test -n "$DEVNET_DEPLOYER_KEY" || { echo "::error title=Deployer::The DEVNET_DEPLOYER_KEY repository secret is empty or missing"; exit 1; }
           python3 - "$RUNNER_TEMP/deployer.json" <<'PY'
           import json, os, sys
           alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+          raw = os.environ["DEVNET_DEPLOYER_KEY"].strip().strip('"')
           n = 0
-          for c in os.environ["DEVNET_DEPLOYER_KEY"].strip():
+          for c in raw:
+              if c not in alphabet:
+                  print("::error title=Deployer::DEVNET_DEPLOYER_KEY is not a base58 private key")
+                  sys.exit(1)
               n = n * 58 + alphabet.index(c)
           key = n.to_bytes(64, "big")
           with open(sys.argv[1], "w") as f:
@@ -57,7 +61,8 @@ jobs:
           mkdir -p target/deploy
           solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/moverse_ledger-keypair.json
           solana config set --url "$RPC_URL" --keypair "$RUNNER_TEMP/deployer.json"
-          anchor keys sync
+          echo "::notice title=Deployer::$(solana address)"
+          anchor keys sync || { echo "::error title=Keys::anchor keys sync failed"; exit 1; }
           echo "PROGRAM_ID=$(solana address -k target/deploy/moverse_ledger-keypair.json)" >> "$GITHUB_ENV"
           echo "DEPLOYER=$(solana address)" >> "$GITHUB_ENV"
 
@@ -104,7 +109,7 @@ jobs:
           node smoke.mjs
 
       - name: Reclaim rent after a failed run
-        if: failure()
+        if: failure() && env.DEPLOYER != ''
         run: |
           if [ -n "$PROGRAM_ID" ] && solana program show "$PROGRAM_ID" >/dev/null 2>&1; then
             solana program close "$PROGRAM_ID" --bypass-warning || true
