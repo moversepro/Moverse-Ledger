@@ -186,6 +186,9 @@ cargo test --package moverse-ledger --test ledger
 
 Tests run against the compiled program in [LiteSVM](https://github.com/LiteSVM/litesvm).
 
+The `Devnet` workflow deploys a fresh build to devnet and runs `scripts/smoke.mjs` against it. It runs
+on tags named `devnet-*` or from the Actions tab.
+
 ## Deployment
 
 See [docs/deployment.md](docs/deployment.md).
