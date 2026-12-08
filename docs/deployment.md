@@ -45,6 +45,9 @@ with `readelf -h target/deploy/moverse_ledger.so | grep Flags`, which shows `0x3
 
 Commit `Cargo.lock` so every build uses the same dependency versions.
 
+Never build a mainnet release with `--features devnet`. That feature replaces the platform wallet and the
+treasury with devnet wallets.
+
 ## 4. Release
 
 ```sh

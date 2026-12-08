@@ -186,8 +186,12 @@ cargo test --package moverse-ledger --test ledger
 
 Tests run against the compiled program in [LiteSVM](https://github.com/LiteSVM/litesvm).
 
-The `Devnet` workflow deploys a fresh build to devnet and runs `scripts/smoke.mjs` against it. It runs
-on tags named `devnet-*` or from the Actions tab.
+The `Devnet` workflow deploys a fresh build to devnet and runs `scripts/smoke.mjs` against it: fee split,
+note, subscription, payouts (single and split by kind) and a payout signed by the wrong wallet. It runs on
+tags named `devnet-*` or from the Actions tab, and closes the program afterwards to reclaim its rent.
+
+Devnet builds use the `devnet` feature, which swaps the platform wallet and the treasury for devnet
+wallets so the whole flow can be exercised without mainnet keys. Mainnet builds never enable it.
 
 ## Deployment
 

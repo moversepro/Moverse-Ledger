@@ -74,6 +74,7 @@ jobs:
       - name: Build
         run: |
           anchor build
+          cargo build-sbf --manifest-path programs/moverse-ledger/Cargo.toml --features devnet --arch v3 --sbf-out-dir target/deploy
           flags=$(od -An -tu4 -j48 -N4 target/deploy/moverse_ledger.so | tr -d ' ')
           echo "::notice title=Build::sBPF e_flags=${flags}, $(stat -c %s target/deploy/moverse_ledger.so) bytes"
 
@@ -120,10 +121,11 @@ jobs:
         working-directory: scripts
         env:
           KEYPAIR: ${{ runner.temp }}/deployer.json
+          DEVNET_PLATFORM: DrD14wAKq6W9ahW3Jt8WqhPYMgb84rx6wxsgvU8qqk54
         run: node smoke.mjs
 
-      - name: Reclaim rent after a failed run
-        if: failure() && env.DEPLOYER != ''
+      - name: Reclaim rent
+        if: always() && env.DEPLOYER != ''
         run: |
           if [ -n "$PROGRAM_ID" ] && solana program show "$PROGRAM_ID" >/dev/null 2>&1; then
             solana program close "$PROGRAM_ID" --bypass-warning || true
