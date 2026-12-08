@@ -7,7 +7,7 @@ pub const PLATFORM: Pubkey = pubkey!("BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMV
 /// Moverse treasury. Funds cashback, referral and reward payouts, and is the only signer
 /// allowed to pay them through this program.
 #[cfg(not(feature = "devnet"))]
-pub const TREASURY: Pubkey = pubkey!("2pEKpYafSCj3ZC2Dvuvv7tRZ7PunXpF9Z7NnbaixMFEE");
+pub const TREASURY: Pubkey = pubkey!("CjmgAe16G4vxKbZeXoPNf7dd7RqM8crWxFcU2yVvMVRS");
 
 /// Devnet platform wallet, used only by builds with the `devnet` feature.
 #[cfg(feature = "devnet")]

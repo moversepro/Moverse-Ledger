@@ -39,13 +39,13 @@ and the DefiLlama adapter ([docs/defillama.md](docs/defillama.md)) are built thi
 
 | Network | Program ID |
 | --- | --- |
-| Mainnet | `8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae` |
-| Devnet | `8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae` |
+| Mainnet | `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry` |
+| Devnet | `DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN` |
 
 | Wallet | Address | Role |
 | --- | --- | --- |
 | Platform | `BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS` | Receives the platform share of fees and all subscriptions |
-| Treasury | `2pEKpYafSCj3ZC2Dvuvv7tRZ7PunXpF9Z7NnbaixMFEE` | Receives the reward share of fees and pays cashback, referral and other rewards |
+| Treasury | `CjmgAe16G4vxKbZeXoPNf7dd7RqM8crWxFcU2yVvMVRS` | Receives the reward share of fees and pays cashback, referral and other rewards |
 
 ## Instructions
 

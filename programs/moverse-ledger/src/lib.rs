@@ -16,6 +16,10 @@ pub mod state;
 use instructions::*;
 use state::{Action, PayoutKind};
 
+// Mainnet: vanity MVRS... (owner, Dec 2026). Devnet builds (--features devnet) keep the devnet deployment's ID.
+#[cfg(not(feature = "devnet"))]
+declare_id!("MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry");
+#[cfg(feature = "devnet")]
 declare_id!("DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN");
 
 #[cfg(not(feature = "no-entrypoint"))]

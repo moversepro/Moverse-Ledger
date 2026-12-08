@@ -25,7 +25,7 @@ not counted as volume, so the same value is not counted twice.
 The adapter for [DefiLlama/dimension-adapters](https://github.com/DefiLlama/dimension-adapters) reads
 the program's events for the requested day and sums them as above. Inputs it needs:
 
-- Program ID: `8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae`
+- Program ID: `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry`
 - Event layouts: `target/idl/moverse_ledger.json` (also published on-chain)
 - Chain: `solana`
 

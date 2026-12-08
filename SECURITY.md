@@ -15,9 +15,9 @@ We acknowledge reports within 48 hours and keep you informed until the issue is 
 
 | Item | Address |
 | --- | --- |
-| Moverse Ledger program | `8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae` |
+| Moverse Ledger program | `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry` |
 | Platform wallet | `BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS` |
-| Treasury | `2pEKpYafSCj3ZC2Dvuvv7tRZ7PunXpF9Z7NnbaixMFEE` |
+| Treasury | `CjmgAe16G4vxKbZeXoPNf7dd7RqM8crWxFcU2yVvMVRS` |
 
 The program holds no funds and stores no state. In scope are any ways to make it pay an account other
 than the platform wallet or the treasury, make a payout without the treasury signature, move more than
