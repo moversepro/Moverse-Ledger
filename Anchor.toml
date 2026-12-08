@@ -7,13 +7,13 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-moverse_ledger = "8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae"
+moverse_ledger = "DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN"
 
 [programs.devnet]
-moverse_ledger = "8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae"
+moverse_ledger = "DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN"
 
 [programs.mainnet]
-moverse_ledger = "8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae"
+moverse_ledger = "DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN"
 
 [provider]
 cluster = "devnet"

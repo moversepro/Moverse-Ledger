@@ -69,7 +69,7 @@ fn record_ix(
     fee: u64,
     treasury_fee: u64,
 ) -> Instruction {
-    let mut data = discriminator("global", "record").to_vec();
+    let mut data = vec![1u8]; // one-byte discriminator (lib.rs)
     data.push(action);
     data.extend_from_slice(&volume.to_le_bytes());
     data.extend_from_slice(&fee.to_le_bytes());
@@ -92,7 +92,7 @@ fn record_ix(
 }
 
 fn note_ix(user: &Address, pool: Option<&Address>, action: u8, volume: u64) -> Instruction {
-    let mut data = discriminator("global", "note").to_vec();
+    let mut data = vec![2u8]; // one-byte discriminator (lib.rs)
     data.push(action);
     data.extend_from_slice(&volume.to_le_bytes());
     Instruction {

@@ -16,7 +16,7 @@ pub mod state;
 use instructions::*;
 use state::{Action, PayoutKind};
 
-declare_id!("8WLC56L3bSPZ7G21cVSznGAQGYu7kqurfL47Zg3qAiae");
+declare_id!("DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN");
 
 #[cfg(not(feature = "no-entrypoint"))]
 use solana_security_txt::security_txt;
@@ -39,6 +39,12 @@ pub mod moverse_ledger {
 
     /// Pays the fee for an action, split between the platform wallet and the treasury,
     /// and records the action.
+    ///
+    /// `record` and `note` ride inside the user's own transactions, which are often close to the
+    /// 1232-byte limit (a Jupiter swap plus a Meteora deposit), so they use a one-byte discriminator
+    /// instead of Anchor's eight. The first bytes of the other discriminators (`subscribe` 0xfe,
+    /// `payout` 0x95, the IDL instruction 0x40) never start with 1 or 2.
+    #[instruction(discriminator = [1])]
     pub fn record(
         ctx: Context<Record>,
         action: Action,
@@ -50,6 +56,7 @@ pub mod moverse_ledger {
     }
 
     /// Records an action that carries no fee.
+    #[instruction(discriminator = [2])]
     pub fn note(ctx: Context<Note>, action: Action, volume: u64) -> Result<()> {
         instructions::note::handle_note(ctx, action, volume)
     }
