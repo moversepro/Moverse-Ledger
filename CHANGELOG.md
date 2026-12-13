@@ -17,3 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Platform wallet and treasury fixed in the program; limits of 10 SOL per fee and 100 SOL per
   subscription or payout.
 - Embedded `security.txt` and on-chain metadata (name, logo, contacts).
+- One-byte discriminators for `record` (`[1]`) and `note` (`[2]`), so they cost as little space as
+  possible in Moverse transactions.
+- `devnet` build feature with devnet platform and treasury wallets, and a devnet workflow that deploys a
+  fresh build and runs the full smoke test, payouts included.
+
+### Deployed
+
+- Mainnet program `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry`, deployed 8 December 2026.
+- Devnet program `DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN`.

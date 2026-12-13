@@ -28,8 +28,10 @@ The program is deliberately small:
 - **Fixed destinations.** The platform wallet and the treasury are fixed in the source. Fees and
   subscriptions can only be paid to them, and only the treasury can make payouts.
 - **Bounded.** A fee is at most 10 SOL; a subscription or a payout at most 100 SOL.
-- **Same transaction.** `record` replaces the plain fee transfer that Moverse already adds, so it
-  adds no extra transaction and no extra round trip.
+- **Small instructions.** `record` and `note` use one-byte discriminators (`1` and `2`) instead of
+  Anchor's eight bytes, so they stay cheap to include. Moverse pays fees in a separate transaction after
+  the user's action has landed, with up to 12 `record` instructions per transaction, so the action
+  itself stays within Solana's 1232-byte limit.
 
 Because every entry is an on-chain event, anyone can rebuild Moverse's volume, fees, revenue and
 payouts from the chain alone. The public dashboard at [moverse.pro/stats](https://moverse.pro/stats)
@@ -37,10 +39,15 @@ and the DefiLlama adapter ([docs/defillama.md](docs/defillama.md)) are built thi
 
 ## Deployments
 
-| Network | Program ID |
+| Network | Program ID | Version |
+| --- | --- | --- |
+| Mainnet | `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry` | 1.0.0, deployed 8 December 2026 |
+| Devnet | `DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN` | 1.0.0, built with the `devnet` feature |
+
+| Mainnet account | Address |
 | --- | --- |
-| Mainnet | `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry` |
-| Devnet | `DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN` |
+| Program data | `5oKu9iN3ax9rSVH37FMhCbbfD8HpyMiMbuUAECHw2tgo` |
+| Upgrade authority | `GzJqbSfbPWRBBx41pzfFnsbVbMATZybb5jTnnKqgMVRS` |
 
 | Wallet | Address | Role |
 | --- | --- | --- |
@@ -49,7 +56,11 @@ and the DefiLlama adapter ([docs/defillama.md](docs/defillama.md)) are built thi
 
 ## Instructions
 
-### `record`
+Instruction data is the discriminator followed by the Borsh-encoded arguments. `record` and `note`
+use the one-byte discriminators `[1]` and `[2]`; `subscribe` and `payout` keep Anchor's default
+eight-byte discriminators, whose first bytes never start with 1 or 2.
+
+### `record` (discriminator `[1]`)
 
 Pays the fee for an action and emits a `LedgerEntry`. `fee - treasury_fee` goes to the platform
 wallet and `treasury_fee` goes to the treasury.
@@ -71,7 +82,7 @@ wallet and `treasury_fee` goes to the treasury.
 
 Optional accounts are passed as the program ID when absent.
 
-### `note`
+### `note` (discriminator `[2]`)
 
 Emits a `LedgerEntry` for an action without a fee.
 

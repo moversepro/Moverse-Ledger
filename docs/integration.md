@@ -4,8 +4,14 @@ How Moverse calls the ledger and how indexers read it.
 
 ## Extension and app
 
-The fee instruction that Moverse already appends to a transaction is replaced by one `record`
-instruction. Actions without a fee append one `note` instruction instead.
+The user's action transaction (entry, zap, close and so on) carries no fee instruction: those
+transactions are often close to Solana's 1232-byte limit. Once an action has landed, its fee is kept as
+a pending item on the device and paid shortly after in a separate transaction signed by the same wallet,
+with one `record` per item (at most 12 per transaction). Actions without a fee are kept as `note`
+items and sent with the next fee payment, or on their own once enough of them have collected.
+
+Instruction data is a one-byte discriminator (`[1]` for `record`, `[2]` for `note`) followed by the
+Borsh-encoded arguments.
 
 | Moverse action | Instruction | `action` | `volume` | `fee` |
 | --- | --- | --- | --- | --- |
@@ -21,8 +27,7 @@ instruction. Actions without a fee append one `note` instruction instead.
 
 `treasury_fee` is the part of the fee that funds cashback and referral rewards for this user. The
 client computes it from the user's cashback rate and referral chain. Pass the treasury account only
-when it is not 0, and pass the pool when the action touches one. Both are usually already in the
-transaction.
+when it is not 0, and pass the pool when the action touches one.
 
 When a fee is 0, use `note` with the same `action`.
 
