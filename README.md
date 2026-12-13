@@ -1,48 +1,55 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Moverse" width="96" height="96" />
-</p>
-
-<h1 align="center">Moverse Ledger</h1>
-
-<p align="center">
-  On-chain activity ledger for <a href="https://moverse.pro">Moverse</a>, the LP toolkit for Meteora.
+  <img src="assets/readme/hero.svg" alt="Moverse Ledger: the on-chain record of every fee, subscription and payout on Moverse" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://github.com/moversepro/Moverse-Ledger/actions/workflows/ci.yml"><img src="https://github.com/moversepro/Moverse-Ledger/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/anchor-1.2.1-6b46c1.svg" alt="Anchor 1.2.1" />
-  <img src="https://img.shields.io/badge/solana-4.3.0-14f195.svg" alt="Solana 4.3.0" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFEF46.svg?labelColor=0B0B0C" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/anchor-1.2.1-FFEF46.svg?labelColor=0B0B0C" alt="Anchor 1.2.1" />
+  <img src="https://img.shields.io/badge/solana-4.3.0-FFEF46.svg?labelColor=0B0B0C" alt="Solana 4.3.0" />
+  <a href="https://solscan.io/account/MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry"><img src="https://img.shields.io/badge/mainnet-live-3DDC84.svg?labelColor=0B0B0C" alt="Mainnet: live" /></a>
 </p>
 
-## Overview
+<p align="center">
+  <a href="https://moverse.pro">Website</a> ·
+  <a href="https://moverse.pro/stats">Stats</a> ·
+  <a href="https://solscan.io/account/MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry">Solscan</a> ·
+  <a href="docs/integration.md">Integration</a> ·
+  <a href="docs/deployment.md">Deployment</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
+
+<p align="center"><img src="assets/readme/sec-overview.svg" alt="01 Overview" width="100%" /></p>
 
 Moverse Ledger is the on-chain record of everything that happens through
-[Moverse](https://moverse.pro): trading volume, fees, how each fee is split, subscriptions, and
-every cashback and referral payout. Each of these is an event emitted by the instruction that
-moves the funds, so the record and the payment can never disagree.
+[Moverse](https://moverse.pro), the LP toolkit for Meteora: trading volume, fees, how each fee is split,
+subscriptions, and every cashback and referral payout. Each of these is an event emitted by the
+instruction that moves the funds, so the record and the payment can never disagree.
 
-The program is deliberately small:
+<table>
+  <tr>
+    <td width="25%" valign="top"><b>No custody</b><br /><sub>It holds no funds and creates no accounts.</sub></td>
+    <td width="25%" valign="top"><b>Fixed destinations</b><br /><sub>Fees and subscriptions can only go to the platform wallet and the treasury, fixed in the source. Only the treasury can make payouts.</sub></td>
+    <td width="25%" valign="top"><b>Bounded</b><br /><sub>A fee is at most 10 SOL; a subscription or a payout at most 100 SOL.</sub></td>
+    <td width="25%" valign="top"><b>Small instructions</b><br /><sub><code>record</code> and <code>note</code> use one-byte discriminators (<code>1</code> and <code>2</code>) instead of Anchor's eight bytes.</sub></td>
+  </tr>
+</table>
 
-- **No custody.** It holds no funds and creates no accounts.
-- **Fixed destinations.** The platform wallet and the treasury are fixed in the source. Fees and
-  subscriptions can only be paid to them, and only the treasury can make payouts.
-- **Bounded.** A fee is at most 10 SOL; a subscription or a payout at most 100 SOL.
-- **Small instructions.** `record` and `note` use one-byte discriminators (`1` and `2`) instead of
-  Anchor's eight bytes, so they stay cheap to include. Moverse pays fees in a separate transaction after
-  the user's action has landed, with up to 12 `record` instructions per transaction, so the action
-  itself stays within Solana's 1232-byte limit.
+<p align="center"><img src="assets/readme/flow.svg" alt="How a fee is recorded: user action, then the fee job after the action lands, then record (up to 12 per transaction), split between the platform wallet and the treasury, emitting LedgerEntry for indexers" width="100%" /></p>
+
+Moverse pays fees in a separate transaction after the user's action has landed, with up to 12 `record`
+instructions per transaction, so the action itself stays within Solana's 1232-byte limit.
 
 Because every entry is an on-chain event, anyone can rebuild Moverse's volume, fees, revenue and
 payouts from the chain alone. The public dashboard at [moverse.pro/stats](https://moverse.pro/stats)
 and the DefiLlama adapter ([docs/defillama.md](docs/defillama.md)) are built this way.
 
-## Deployments
+<p align="center"><img src="assets/readme/sec-deployments.svg" alt="02 Deployments" width="100%" /></p>
 
 | Network | Program ID | Version |
 | --- | --- | --- |
-| Mainnet | `MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry` | 1.0.0, deployed 8 December 2026 |
-| Devnet | `DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN` | 1.0.0, built with the `devnet` feature |
+| Mainnet | [`MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry`](https://solscan.io/account/MVRSWPiNhrqVsSrbdCF6B3vcMF6ExvKmuUAg8ELhfry) | 1.0.0, deployed 8 December 2026 |
+| Devnet | [`DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN`](https://solscan.io/account/DEw316idvkd1GwbwBdVQApHSvJFaCtdk1XcVagpEsnXN?cluster=devnet) | 1.0.0, built with the `devnet` feature |
 
 | Mainnet account | Address |
 | --- | --- |
@@ -54,7 +61,7 @@ and the DefiLlama adapter ([docs/defillama.md](docs/defillama.md)) are built thi
 | Platform | `BkKQ6hS4nHF1FXbmkTuVB8kK8MKSGgxYtvptWmqGMVRS` | Receives the platform share of fees and all subscriptions |
 | Treasury | `CjmgAe16G4vxKbZeXoPNf7dd7RqM8crWxFcU2yVvMVRS` | Receives the reward share of fees and pays cashback, referral and other rewards |
 
-## Instructions
+<p align="center"><img src="assets/readme/sec-instructions.svg" alt="03 Instructions" width="100%" /></p>
 
 Instruction data is the discriminator followed by the Borsh-encoded arguments. `record` and `note`
 use the one-byte discriminators `[1]` and `[2]`; `subscribe` and `payout` keep Anchor's default
@@ -134,7 +141,7 @@ Arguments: `kind: PayoutKind`, `amount: u64` (lamports, at most 100 SOL).
 
 Variants are only ever appended. Clients and indexers rely on the numbering.
 
-## Events
+<p align="center"><img src="assets/readme/sec-events.svg" alt="04 Events and errors" width="100%" /></p>
 
 ```rust
 pub struct LedgerEntry {
@@ -173,7 +180,7 @@ pub struct PayoutMade {
 Events are written with `emit!` and appear in the transaction logs as `Program data:` lines.
 The IDL published on-chain decodes them in any explorer.
 
-## Errors
+### Errors
 
 | Code | Name | Meaning |
 | --- | --- | --- |
@@ -186,33 +193,22 @@ The IDL published on-chain decodes them in any explorer.
 | 6006 | `ZeroAmount` | A subscription or payout of 0 |
 | 6007 | `AmountTooHigh` | A subscription or payout above 100 SOL |
 
-## Development
+<p align="center"><img src="assets/readme/sec-development.svg" alt="05 Development" width="100%" /></p>
 
-Requirements: Rust (stable), Solana CLI 4.3.0, Anchor 1.2.1. The program is built as sBPF v3.
 
-```sh
-anchor build
-cargo test --package moverse-ledger --test ledger
-```
 
-Tests run against the compiled program in [LiteSVM](https://github.com/LiteSVM/litesvm).
-
-The `Devnet` workflow deploys a fresh build to devnet and runs `scripts/smoke.mjs` against it: fee split,
-note, subscription, payouts (single and split by kind) and a payout signed by the wrong wallet. It runs on
-tags named `devnet-*` or from the Actions tab, and closes the program afterwards to reclaim its rent.
-
-Devnet builds use the `devnet` feature, which swaps the platform wallet and the treasury for devnet
-wallets so the whole flow can be exercised without mainnet keys. Mainnet builds never enable it.
-
-## Deployment
+### Deployment
 
 See [docs/deployment.md](docs/deployment.md).
 
-## Security
+### Security
 
 See [SECURITY.md](SECURITY.md). The program also embeds a
 [security.txt](https://github.com/neodyme-labs/solana-security-txt) with the same contacts.
 
-## License
+<br />
 
-[MIT](LICENSE)
+<p align="center">
+  <img src="assets/logo.svg" alt="Moverse" width="40" height="40" /><br />
+  <sub>MIT licensed · built for <a href="https://moverse.pro">Moverse</a></sub>
+</p>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="110" viewBox="0 0 1280 110"><defs><pattern id="d" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#ffffff" opacity=".07"/></pattern><radialGradient id="g" cx="78%" cy="40%" r="60%"><stop offset="0" stop-color="#FFEF46" stop-opacity=".16"/><stop offset="1" stop-color="#FFEF46" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="110" rx="16" fill="#0B0B0C"/><rect width="1280" height="110" rx="16" fill="url(#d)"/><rect width="1280" height="110" rx="16" fill="url(#g)"/><rect x=".5" y=".5" width="1279" height="109" rx="15.5" fill="none" stroke="#2A2A2E"/>
+<text x="44" y="68" font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="30" font-weight="700" fill="#FFEF46">05</text>
+<path d="M104 34V78" stroke="#2A2A2E" stroke-width="2"/>
+<text x="128" y="64" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#F2F2F3">Development</text>
+<text x="1236" y="62" text-anchor="end" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#8A8A93">Build, test, deploy</text>
+</svg>
